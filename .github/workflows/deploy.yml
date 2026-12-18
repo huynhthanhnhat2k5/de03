@@ -1,4 +1,4 @@
-name: CI/CD De 04 PHP MySQL to Render
+name: CI/CD De03 PHP MySQL to Render
 
 on:
   push:
@@ -36,4 +36,4 @@ jobs:
             exit 0
           fi
           curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
-          echo "Triggered Render deployment for De 04 successfully."
+          echo "Triggered Render deployment for de03 successfully."

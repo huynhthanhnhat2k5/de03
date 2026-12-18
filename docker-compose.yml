@@ -1,10 +1,10 @@
 services:
   app:
-    image: thanhnhat1/de04:latest
+    image: thanhnhat1/de03:latest
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: de04_app
+    container_name: de03_app
     ports:
       - "8088:8080"
     environment:
@@ -20,14 +20,14 @@ services:
 
   db:
     image: mysql:8.0
-    container_name: de04_mysql
+    container_name: de03_mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass123}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-de04_db}
       MYSQL_USER: ${MYSQL_USER:-de04_user}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-de04_pass}
     volumes:
-      - de04_mysql_data:/var/lib/mysql
+      - de03_mysql_data:/var/lib/mysql
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
@@ -38,5 +38,5 @@ services:
     restart: unless-stopped
 
 volumes:
-  de04_mysql_data:
-    name: de04_mysql_data
+  de03_mysql_data:
+    name: de03_mysql_data
