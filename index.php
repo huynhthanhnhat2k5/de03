@@ -35,6 +35,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <h1>Xin chào</h1>
     <title>Đề 04 - Quản lý User (PHP + MySQL)</title>
     <style>
         body { font-family: Arial, sans-serif; max-width: 760px; margin: 36px auto; padding: 0 16px; background: #f4f6f9; color: #222; }
