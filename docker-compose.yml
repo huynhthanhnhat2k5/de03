@@ -1,0 +1,42 @@
+services:
+  app:
+    image: thanhnhat1/de04:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: de04_app
+    ports:
+      - "8088:8080"
+    environment:
+      PORT: 8080
+      DB_HOST: db
+      DB_NAME: ${MYSQL_DATABASE:-de04_db}
+      DB_USER: ${MYSQL_USER:-de04_user}
+      DB_PASS: ${MYSQL_PASSWORD:-de04_pass}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: de04_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass123}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-de04_db}
+      MYSQL_USER: ${MYSQL_USER:-de04_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-de04_pass}
+    volumes:
+      - de04_mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  de04_mysql_data:
+    name: de04_mysql_data
