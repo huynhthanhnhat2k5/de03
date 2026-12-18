@@ -3,9 +3,27 @@ require_once __DIR__ . '/config/db.php';
 
 $users = [];
 $error = null;
+$message = null;
 
 try {
     $pdo = getDbConnection();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $name = isset($_POST['name']) ? trim($_POST['name']) : '';
+        if ($name === '') {
+            $error = 'Vui lòng nhập tên user.';
+        } else {
+            $insertStmt = $pdo->prepare("INSERT INTO `user` (name) VALUES (:name)");
+            $insertStmt->execute([':name' => $name]);
+            header('Location: index.php?added=1');
+            exit;
+        }
+    }
+
+    if (isset($_GET['added']) && $_GET['added'] === '1') {
+        $message = 'Đã thêm user mới thành công!';
+    }
+
     $stmt = $pdo->query("SELECT id, name FROM `user` ORDER BY id ASC");
     $users = $stmt->fetchAll();
 } catch (Throwable $e) {
@@ -24,6 +42,11 @@ try {
         h1 { margin-top: 0; color: #1565c0; }
         .meta { background: #e3f2fd; padding: 10px 14px; border-radius: 6px; margin-bottom: 18px; font-size: 14px; }
         .error { background: #ffebee; color: #c62828; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; }
+        .success { background: #e8f5e9; color: #2e7d32; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; }
+        .add-form { display: flex; gap: 10px; margin-bottom: 20px; }
+        .add-form input[type="text"] { flex: 1; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
+        .add-form button { padding: 10px 18px; background: #1565c0; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; }
+        .add-form button:hover { background: #0d47a1; }
         table { width: 100%; border-collapse: collapse; margin-top: 12px; }
         th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
         th { background: #1565c0; color: #fff; }
@@ -41,6 +64,14 @@ try {
     <?php if ($error): ?>
         <div class="error"><?php echo htmlspecialchars($error); ?></div>
     <?php endif; ?>
+    <?php if ($message): ?>
+        <div class="success"><?php echo htmlspecialchars($message); ?></div>
+    <?php endif; ?>
+
+    <form method="POST" action="index.php" class="add-form">
+        <input type="text" name="name" placeholder="Nhập tên user mới..." required />
+        <button type="submit">Thêm User</button>
+    </form>
 
     <h2>Danh sách User (<?php echo count($users); ?>)</h2>
     <table>
